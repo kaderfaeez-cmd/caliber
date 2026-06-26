@@ -43,7 +43,7 @@ function Ring({ calm }: { calm: boolean }) {
             distortionScale={0.25}
             temporalDistortion={0.1}
             color="#ffffff"
-            background={new THREE.Color("#fbfbfd")}
+            background={new THREE.Color("#09090e")}
           />
         </mesh>
       </group>
@@ -54,7 +54,7 @@ function Ring({ calm }: { calm: boolean }) {
 export function HeroRing({ calm }: { calm: boolean }) {
   return (
     <>
-      <ambientLight intensity={0.6} />
+      <ambientLight intensity={0.35} />
       <Ring calm={calm} />
       {/* Reflections + soft color, all off-screen — no network HDRI */}
       <Environment resolution={256}>

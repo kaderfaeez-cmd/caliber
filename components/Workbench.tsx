@@ -134,7 +134,7 @@ export function Workbench() {
           onChange={(e) => setResume(e.target.value)}
           placeholder="Paste your résumé text here…"
           spellCheck={false}
-          className="min-h-[16rem] flex-1 resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 text-[0.875rem] leading-relaxed text-[var(--color-ink)] outline-none transition-colors placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:bg-white"
+          className="min-h-[16rem] flex-1 resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 text-[0.875rem] leading-relaxed text-[var(--color-ink)] outline-none transition-colors placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:bg-[var(--color-surface-2)]"
         />
 
         <label htmlFor="job" className="label mb-2 mt-5">
@@ -147,7 +147,7 @@ export function Workbench() {
           onChange={(e) => setJob(e.target.value)}
           placeholder="Paste the job posting to tailor the analysis & cover letter…"
           spellCheck={false}
-          className="min-h-[7rem] resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 text-[0.875rem] leading-relaxed text-[var(--color-ink)] outline-none transition-colors placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:bg-white"
+          className="min-h-[7rem] resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4 text-[0.875rem] leading-relaxed text-[var(--color-ink)] outline-none transition-colors placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:bg-[var(--color-surface-2)]"
         />
 
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
@@ -167,7 +167,7 @@ export function Workbench() {
             whileHover={busy || tooShort ? undefined : { scale: 1.02 }}
             whileTap={busy || tooShort ? undefined : { scale: 0.97 }}
             transition={spring}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-white px-5 py-3 text-[0.875rem] font-semibold text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-2)] px-5 py-3 text-[0.875rem] font-semibold text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             {coverPhase === "loading" || coverPhase === "streaming" ? "Writing…" : "Write cover letter"}
           </motion.button>
@@ -191,7 +191,7 @@ export function Workbench() {
               {tab === t && (
                 <motion.span
                   layoutId="tab-pill"
-                  className="absolute inset-0 rounded-md bg-white shadow-sm"
+                  className="absolute inset-0 rounded-md bg-white/[0.08] shadow-sm"
                   transition={spring}
                 />
               )}

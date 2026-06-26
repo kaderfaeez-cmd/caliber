@@ -4,8 +4,6 @@ import { motion, type Variants } from "motion/react";
 import { Workbench } from "@/components/Workbench";
 import { HeroCanvas } from "@/components/three/HeroCanvas";
 
-const GITHUB_URL = "https://github.com/kaderfaeez-cmd/caliber";
-
 const STEPS = [
   { n: "01", t: "ATS score", d: "A 0–100 read on how applicant-tracking systems and recruiters will parse your résumé." },
   { n: "02", t: "Specific findings", d: "Strengths, warnings, and critical issues — tied to your actual content, never generic advice." },
@@ -26,23 +24,13 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-[78rem] px-5 pb-24 md:px-8">
       {/* Header */}
-      <header className="relative z-20 flex items-center justify-between py-6">
+      <header className="relative z-20 flex items-center py-6">
         <div className="flex items-center gap-2.5">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--color-accent)] font-mono text-sm font-bold text-white">
             C
           </span>
           <span className="text-[1.0625rem] font-semibold tracking-tight">Caliber</span>
         </div>
-        <motion.a
-          href={GITHUB_URL}
-          target="_blank"
-          rel="noreferrer"
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.96 }}
-          className="cursor-pointer rounded-lg border border-[var(--color-border-strong)] bg-white px-3.5 py-2 text-[0.8125rem] font-medium text-[var(--color-ink-2)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-        >
-          GitHub ↗
-        </motion.a>
       </header>
 
       {/* Hero */}
@@ -57,7 +45,7 @@ export default function Home() {
         <motion.div variants={hero} initial="hidden" animate="show" className="relative -mt-6 md:-mt-10">
           <motion.span
             variants={heroItem}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/80 px-3.5 py-1.5 text-[0.75rem] font-medium text-[var(--color-muted)] backdrop-blur"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/[0.04] px-3.5 py-1.5 text-[0.75rem] font-medium text-[var(--color-muted)] backdrop-blur"
           >
             <span className="block h-1.5 w-1.5 rounded-full bg-[var(--color-strong)]" />
             Powered by Claude Opus 4.8
