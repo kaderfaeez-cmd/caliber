@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Analysis } from "@/lib/analysis";
 import { AnalysisResult } from "./AnalysisResult";
 import { SAMPLE_RESUME, SAMPLE_JOB } from "@/lib/sample";
 
 type Tab = "analyze" | "cover";
 type Phase = "idle" | "loading" | "streaming" | "done" | "error";
+
+const spring = { type: "spring", stiffness: 400, damping: 22 } as const;
 
 export function Workbench() {
   const [resume, setResume] = useState("");
@@ -93,20 +96,34 @@ export function Workbench() {
     coverPhase === "streaming";
   const tooShort = resume.trim().length < 80;
 
+  // A key that changes whenever the right-panel content should crossfade.
+  const panelKey =
+    error
+      ? "error"
+      : tab === "analyze"
+        ? analysis
+          ? "analysis"
+          : analyzePhase === "loading"
+            ? "analyze-loading"
+            : "analyze-empty"
+        : letter
+          ? "cover"
+          : coverPhase === "loading"
+            ? "cover-loading"
+            : "cover-empty";
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* ---- Inputs ---- */}
       <div className="card flex flex-col p-6">
         <div className="mb-2 flex items-center justify-between">
-          <label htmlFor="resume" className="label">
-            Your résumé
-          </label>
+          <label htmlFor="resume" className="label">Your résumé</label>
           <button
             onClick={() => {
               setResume(SAMPLE_RESUME);
               setJob(SAMPLE_JOB);
             }}
-            className="text-[0.75rem] font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-ink)]"
+            className="cursor-pointer text-[0.75rem] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-ink)]"
           >
             Load sample
           </button>
@@ -121,7 +138,8 @@ export function Workbench() {
         />
 
         <label htmlFor="job" className="label mb-2 mt-5">
-          Target job description <span className="text-[var(--color-faint)] normal-case">— optional</span>
+          Target job description{" "}
+          <span className="font-normal normal-case text-[var(--color-faint)]">— optional</span>
         </label>
         <textarea
           id="job"
@@ -133,22 +151,26 @@ export function Workbench() {
         />
 
         <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-          <button
+          <motion.button
             onClick={analyze}
             disabled={busy || tooShort}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-3 text-[0.875rem] font-semibold text-white transition-all hover:bg-[var(--color-accent-ink)] disabled:cursor-not-allowed disabled:opacity-40"
+            whileHover={busy || tooShort ? undefined : { scale: 1.02 }}
+            whileTap={busy || tooShort ? undefined : { scale: 0.97 }}
+            transition={spring}
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-3 text-[0.875rem] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(79,70,229,0.6)] hover:bg-[var(--color-accent-ink)] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {analyzePhase === "loading" ? "Analyzing…" : "Analyze résumé"}
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             onClick={writeCoverLetter}
             disabled={busy || tooShort}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-white px-5 py-3 text-[0.875rem] font-semibold text-[var(--color-ink)] transition-all hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-40"
+            whileHover={busy || tooShort ? undefined : { scale: 1.02 }}
+            whileTap={busy || tooShort ? undefined : { scale: 0.97 }}
+            transition={spring}
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-white px-5 py-3 text-[0.875rem] font-semibold text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {coverPhase === "loading" || coverPhase === "streaming"
-              ? "Writing…"
-              : "Write cover letter"}
-          </button>
+            {coverPhase === "loading" || coverPhase === "streaming" ? "Writing…" : "Write cover letter"}
+          </motion.button>
         </div>
         {tooShort && resume.length > 0 && (
           <p className="mt-2 text-[0.75rem] text-[var(--color-faint)]">
@@ -164,46 +186,53 @@ export function Workbench() {
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-md px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors ${
-                tab === t
-                  ? "bg-white text-[var(--color-ink)] shadow-sm"
-                  : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-              }`}
+              className="relative cursor-pointer rounded-md px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors"
             >
-              {t === "analyze" ? "Analysis" : "Cover letter"}
+              {tab === t && (
+                <motion.span
+                  layoutId="tab-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-sm"
+                  transition={spring}
+                />
+              )}
+              <span
+                className={`relative z-10 ${
+                  tab === t ? "text-[var(--color-ink)]" : "text-[var(--color-muted)]"
+                }`}
+              >
+                {t === "analyze" ? "Analysis" : "Cover letter"}
+              </span>
             </button>
           ))}
         </div>
 
         <div className="flex-1">
-          {error && (
-            <div className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical-soft)] p-4 text-[0.875rem] text-[var(--color-critical)]">
-              {error}
-            </div>
-          )}
-
-          {tab === "analyze" && !error && (
-            <>
-              {analysis ? (
-                <AnalysisResult analysis={analysis} />
-              ) : analyzePhase === "loading" ? (
-                <Loading label="Reading your résumé like an ATS would…" />
-              ) : (
-                <Empty
-                  title="No analysis yet"
-                  body="Paste your résumé and hit Analyze. You'll get an ATS score, specific findings, missing keywords, and rewritten bullet points."
-                />
-              )}
-            </>
-          )}
-
-          {tab === "cover" && !error && (
-            <>
-              {letter ? (
-                <CoverLetterView
-                  letter={letter}
-                  streaming={coverPhase === "streaming"}
-                />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={panelKey}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="h-full"
+            >
+              {error ? (
+                <div className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical-soft)] p-4 text-[0.875rem] text-[var(--color-critical)]">
+                  {error}
+                </div>
+              ) : tab === "analyze" ? (
+                analysis ? (
+                  <AnalysisResult analysis={analysis} />
+                ) : analyzePhase === "loading" ? (
+                  <Loading label="Reading your résumé like an ATS would…" />
+                ) : (
+                  <Empty
+                    title="No analysis yet"
+                    body="Paste your résumé and hit Analyze. You'll get an ATS score, specific findings, missing keywords, and rewritten bullet points."
+                  />
+                )
+              ) : letter ? (
+                <CoverLetterView letter={letter} streaming={coverPhase === "streaming"} />
               ) : coverPhase === "loading" ? (
                 <Loading label="Drafting a tailored letter…" />
               ) : (
@@ -212,8 +241,8 @@ export function Workbench() {
                   body="Add a job description for the best results, then hit Write cover letter. It streams in live."
                 />
               )}
-            </>
-          )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -223,9 +252,10 @@ export function Workbench() {
 function Loading({ label }: { label: string }) {
   return (
     <div className="flex h-full min-h-[18rem] flex-col items-center justify-center gap-4 text-center">
-      <span
+      <motion.span
         className="block h-7 w-7 rounded-full border-2 border-[var(--color-border-strong)] border-t-[var(--color-accent)]"
-        style={{ animation: "spin 0.7s linear infinite" }}
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 0.7, ease: "linear" }}
       />
       <p className="text-[0.875rem] text-[var(--color-muted)]">{label}</p>
     </div>
@@ -236,23 +266,15 @@ function Empty({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex h-full min-h-[18rem] flex-col items-center justify-center gap-2 px-6 text-center">
       <p className="text-[0.9375rem] font-semibold text-[var(--color-ink-2)]">{title}</p>
-      <p className="max-w-[34ch] text-[0.875rem] leading-relaxed text-[var(--color-faint)]">
-        {body}
-      </p>
+      <p className="max-w-[34ch] text-[0.875rem] leading-relaxed text-[var(--color-faint)]">{body}</p>
     </div>
   );
 }
 
-function CoverLetterView({
-  letter,
-  streaming,
-}: {
-  letter: string;
-  streaming: boolean;
-}) {
+function CoverLetterView({ letter, streaming }: { letter: string; streaming: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="fade-up">
+    <div>
       <div className="mb-3 flex justify-end">
         <button
           onClick={() => {
@@ -260,7 +282,7 @@ function CoverLetterView({
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-[0.75rem] font-medium text-[var(--color-muted)] transition-colors hover:text-[var(--color-ink)]"
+          className="cursor-pointer rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-[0.75rem] font-medium text-[var(--color-muted)] transition-colors hover:text-[var(--color-ink)]"
         >
           {copied ? "Copied ✓" : "Copy"}
         </button>
@@ -268,9 +290,10 @@ function CoverLetterView({
       <p className="whitespace-pre-wrap text-[0.9375rem] leading-[1.7] text-[var(--color-ink)]">
         {letter}
         {streaming && (
-          <span
+          <motion.span
             className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] bg-[var(--color-accent)]"
-            style={{ animation: "spin 1s steps(2) infinite" }}
+            animate={{ opacity: [1, 0.2, 1] }}
+            transition={{ repeat: Infinity, duration: 0.9 }}
           />
         )}
       </p>
